@@ -1,0 +1,311 @@
+<%- include('../../partials/adminHeader') %>
+<%- include('../../partials/adminSidebar') %>
+
+<div class="p-6">
+
+<h1 class="text-2xl font-bold mb-4">Vendor Management</h1>
+
+<!-- ADD BUTTON -->
+<button onclick="openAddModal()"
+  class="bg-indigo-600 text-white px-4 py-2 rounded mb-4 hover:bg-indigo-700">
+  + Add Vendor
+</button>
+
+<!-- FILTER -->
+<div class="flex gap-2 mb-4">
+
+  <a href="/admin/vendors" class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">
+    Pending (Main)
+  </a>
+
+  <a href="/admin/vendors?status=active" class="px-3 py-1 bg-green-200 rounded hover:bg-green-300">
+    Approved
+  </a>
+
+  <a href="/admin/vendors?status=rejected" class="px-3 py-1 bg-red-200 rounded hover:bg-red-300">
+    Rejected
+  </a>
+
+</div>
+
+<!-- TABLE -->
+<div class="bg-white shadow-lg rounded-xl overflow-hidden border">
+
+  <div class="p-4 border-b bg-gray-50">
+    <h2 class="font-semibold text-gray-700">Vendor List</h2>
+  </div>
+
+  <div class="overflow-x-auto">
+
+    <table class="w-full text-sm">
+
+      <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+        <tr>
+          <th class="p-3 text-left">Name</th>
+          <th class="p-3 text-left">Email</th>
+          <th class="p-3 text-left">Contact</th>
+          <th class="p-3 text-left">Location</th>
+          <th class="p-3 text-left">Status</th>
+          <th class="p-3 text-left">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y">
+
+        <% vendors.forEach(v => { %>
+
+        <tr class="hover:bg-gray-50 transition">
+
+          <td class="p-3 font-medium text-gray-800"><%= v.name %></td>
+          <td class="p-3 text-gray-600"><%= v.email %></td>
+          <td class="p-3 text-gray-600"><%= v.contact_number || 'N/A' %></td>
+          <td class="p-3 text-gray-600"><%= v.location || 'N/A' %></td>
+
+          <!-- STATUS -->
+          <td class="p-3">
+
+            <%
+              let status = (v.status || 'pending').toLowerCase();
+
+              let badge =
+                status === 'active' ? 'bg-green-100 text-green-700' :
+                status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                status === 'rejected' ? 'bg-red-100 text-red-700' :
+                'bg-gray-200 text-gray-700';
+            %>
+
+            <span id="status-<%= v.id %>"
+              class="px-3 py-1 rounded-full text-xs font-semibold <%= badge %>">
+
+              <%= status.toUpperCase() %>
+
+            </span>
+
+          </td>
+
+          <!-- ACTIONS -->
+          <td class="p-3 space-x-2">
+
+            <a href="/admin/vendors/<%= v.id %>" class="text-blue-600">View</a>
+
+            <button onclick='openEditModal(<%- JSON.stringify(v) %>)'
+                class="text-indigo-600">
+                Edit
+                </button>
+
+            <button onclick="deleteVendor(<%= v.id %>)"
+              class="text-red-600">
+              Delete
+            </button>
+
+            <select onchange="changeStatus(<%= v.id %>, this.value)"
+              class="ml-2 border rounded px-2 py-1 text-xs">
+
+              <option value="pending" <%= status === 'pending' ? 'selected' : '' %>>Pending</option>
+              <option value="active" <%= status === 'active' ? 'selected' : '' %>>Approved</option>
+              <option value="rejected" <%= status === 'rejected' ? 'selected' : '' %>>Rejected</option>
+              <option value="suspended" <%= status === 'suspended' ? 'selected' : '' %>>Suspended</option>
+
+            </select>
+
+          </td>
+
+        </tr>
+
+        <% }) %>
+
+      </tbody>
+
+    </table>
+
+  </div>
+</div>
+
+</div>
+
+<!-- ===================== -->
+<!-- MODAL (ONLY IMAGE ADDED) -->
+<!-- ===================== -->
+
+<div id="vendorModal"
+  class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+
+  <div class="bg-white p-6 rounded w-[400px] shadow-xl">
+
+    <h2 id="modalTitle" class="text-xl font-bold mb-4">Add Vendor</h2>
+
+    <input type="hidden" id="vendor_id">
+
+    <input id="name" placeholder="Name" class="w-full border p-2 mb-2">
+    <input id="email" placeholder="Email" class="w-full border p-2 mb-2">
+    <input id="contact" placeholder="Contact" class="w-full border p-2 mb-2">
+    <input id="location" placeholder="Location" class="w-full border p-2 mb-2">
+
+    <!-- ✅ IMAGE ONLY ADD -->
+    <input id="image" type="file" class="w-full border p-2 mb-2">
+    <img id="preview" class="hidden w-20 h-20 object-cover rounded mb-2 border">
+
+    <button onclick="saveVendor()"
+      class="bg-green-600 text-white px-4 py-2 rounded w-full">
+      Save
+    </button>
+
+    <button onclick="closeModal()"
+      class="mt-2 text-gray-500 w-full">
+      Cancel
+    </button>
+
+  </div>
+
+</div>
+
+<!-- ===================== -->
+<!-- SCRIPT (ONLY IMAGE ADDED) -->
+<!-- ===================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+const vendor_id = document.getElementById('vendor_id');
+const name = document.getElementById('name');
+const email = document.getElementById('email');
+const contact = document.getElementById('contact');
+const locationInput = document.getElementById('location');
+const modalTitle = document.getElementById('modalTitle');
+const vendorModal = document.getElementById('vendorModal');
+
+/* IMAGE PREVIEW ONLY */
+document.getElementById('image').addEventListener('change', function (e) {
+  const file = e.target.files[0];
+  const preview = document.getElementById('preview');
+
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove('hidden');
+  }
+});
+
+function openAddModal() {
+  vendor_id.value = "";
+  name.value = "";
+  email.value = "";
+  contact.value = "";
+  locationInput.value = "";
+  document.getElementById('image').value = "";
+  document.getElementById('preview').classList.add('hidden');
+
+  modalTitle.innerText = "Add Vendor";
+  vendorModal.classList.remove('hidden');
+}
+
+function openEditModal(v) {
+
+
+  vendor_id.value = v.id;
+  name.value = v.name;
+  email.value = v.email;
+  contact.value = v.contact_number;
+  locationInput.value = v.location;
+
+  modalTitle.innerText = "Edit Vendor";
+  vendorModal.classList.remove('hidden');
+}
+
+function closeModal() {
+  vendorModal.classList.add('hidden');
+}
+
+/* IMAGE ADDED ONLY HERE */
+async function saveVendor() {
+
+  const id = vendor_id.value;
+
+  const formData = new FormData();
+
+  formData.append("name", name.value);
+  formData.append("email", email.value);
+  formData.append("contact_number", contact.value);
+  formData.append("location", locationInput.value);
+  formData.append("status", "pending");
+
+  const file = document.getElementById("image").files[0];
+  if (file) formData.append("image", file);
+
+  const url = id
+    ? `/admin/vendors/update/${id}`
+    : `/admin/vendors/create`;
+
+  const res = await fetch(url, {
+    method: "POST",
+    body: formData
+  });
+
+  const result = await res.json();
+
+  if (result.success) {
+    Swal.fire("Success", "Saved!", "success");
+    location.reload();
+  } else {
+    Swal.fire("Error", "Failed", "error");
+  }
+}
+
+/* KEEP EVERYTHING ELSE SAME */
+async function deleteVendor(id) {
+  const confirm = await Swal.fire({
+    title: "Delete vendor?",
+    icon: "warning",
+    showCancelButton: true
+  });
+
+  if (!confirm.isConfirmed) return;
+
+  const res = await fetch(`/admin/vendors/delete/${id}`, {
+    method: "POST"
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    Swal.fire("Deleted", "", "success");
+    location.reload();
+  }
+}
+
+async function changeStatus(id, status) {
+  const confirm = await Swal.fire({
+    title: "Change Status?",
+    icon: "warning",
+    showCancelButton: true
+  });
+
+  if (!confirm.isConfirmed) return;
+
+  const res = await fetch(`/admin/vendors/${id}/status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status })
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    const badge = document.getElementById(`status-${id}`);
+
+    let color =
+      status === 'active' ? 'bg-green-100 text-green-700' :
+      status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+      status === 'rejected' ? 'bg-red-100 text-red-700' :
+      'bg-gray-200 text-gray-700';
+
+    badge.className = `px-3 py-1 rounded-full text-xs font-semibold ${color}`;
+    badge.innerText = status.toUpperCase();
+
+    Swal.fire("Updated!", "Status changed", "success");
+  }
+}
+
+</script>
+
+<%- include('../../partials/adminFooter') %>

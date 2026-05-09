@@ -1,0 +1,95 @@
+<%- include('../../partials/adminHeader') %>
+<%- include('../../partials/adminSidebar') %>
+
+<div class="p-6">
+
+<h1 class="text-2xl font-bold mb-4 text-red-600">Suspended Customers</h1>
+
+<p class="text-sm text-gray-500 mb-4">
+These accounts will be automatically deleted after 10 seconds
+</p>
+
+<!-- TABLE -->
+<div class="bg-white shadow-lg rounded-xl overflow-hidden border">
+
+  <table class="w-full text-sm">
+
+    <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+      <tr>
+        <th class="p-3 text-left">Name</th>
+        <th class="p-3 text-left">Email</th>
+        <th class="p-3 text-left">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <% customers.forEach(c => { %>
+        <% if (c.status === 'suspended') { %>
+
+        <tr id="row-<%= c.id %>" class="bg-red-50 border-b">
+
+          <td class="p-3"><%= c.name %></td>
+          <td class="p-3"><%= c.email %></td>
+
+          <td class="p-3">
+
+            <button onclick="changeStatus(<%= c.id %>, 'active')"
+              class="text-green-600 hover:underline">
+              Restore
+            </button>
+
+          </td>
+
+        </tr>
+
+        <% } %>
+      <% }) %>
+
+    </tbody>
+
+  </table>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+async function changeStatus(id, status) {
+
+  const confirm = await Swal.fire({
+    title: "Change Status?",
+    text: `Restore this customer?`,
+    icon: "warning",
+    showCancelButton: true
+  });
+
+  if (!confirm.isConfirmed) return;
+
+  const res = await fetch(`/admin/customers/${id}/status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status })
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    Swal.fire("Updated!", "", "success");
+
+    if (status === 'suspended') {
+      setTimeout(() => {
+        document.getElementById(`row-${id}`)?.remove();
+      }, 10000);
+    }
+
+    location.reload();
+  }
+}
+
+</script>
+
+<%- include('../../partials/adminFooter') %>

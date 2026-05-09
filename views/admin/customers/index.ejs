@@ -1,0 +1,113 @@
+<%- include('../../partials/adminHeader') %>
+<%- include('../../partials/adminSidebar') %>
+
+<div class="p-6">
+
+<h1 class="text-2xl font-bold mb-4">Active Customers</h1>
+
+<!-- VIEW SUSPENDED BUTTON -->
+<a href="/admin/customers/suspended"
+   class="bg-red-600 text-white px-4 py-2 rounded mb-4 inline-block hover:bg-red-700">
+   View Suspended Accounts
+</a>
+
+<!-- TABLE -->
+<div class="bg-white shadow-lg rounded-xl overflow-hidden border mt-4">
+
+  <table class="w-full text-sm">
+
+    <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+      <tr>
+        <th class="p-3 text-left">Name</th>
+        <th class="p-3 text-left">Email</th>
+        <th class="p-3 text-left">Status</th>
+        <th class="p-3 text-left">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <% customers.forEach(c => { %>
+        <% if ((c.status || 'active') !== 'suspended') { %>
+
+        <tr class="border-b hover:bg-gray-50">
+
+          <td class="p-3"><%= c.name %></td>
+          <td class="p-3"><%= c.email %></td>
+
+          <!-- STATUS -->
+          <td class="p-3">
+            <span class="px-2 py-1 text-xs rounded bg-green-100 text-green-700">
+              ACTIVE
+            </span>
+          </td>
+
+          <td class="p-3 space-x-2">
+
+            <button onclick="changeStatus(<%= c.id %>, 'active')"
+              class="text-green-600 hover:underline">
+              Activate
+            </button>
+
+            <button onclick="changeStatus(<%= c.id %>, 'suspended')"
+              class="text-red-600 hover:underline">
+              Suspend
+            </button>
+
+          </td>
+
+        </tr>
+
+        <% } %>
+      <% }) %>
+
+    </tbody>
+
+  </table>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+async function changeStatus(id, status) {
+
+  const confirm = await Swal.fire({
+    title: "Change Status?",
+    text: `Set customer to ${status.toUpperCase()}?`,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, change it!"
+  });
+
+  if (!confirm.isConfirmed) return;
+
+  const res = await fetch(`/admin/customers/${id}/status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status })
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    Swal.fire({
+      title: "Updated!",
+      text: "Customer status changed",
+      icon: "success",
+      timer: 1200,
+      showConfirmButton: false
+    });
+
+    location.reload();
+  } else {
+    Swal.fire("Error", "Failed to update", "error");
+  }
+}
+
+</script>
+
+<%- include('../../partials/adminFooter') %>

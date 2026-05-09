@@ -1,0 +1,104 @@
+<%- include('../../partials/adminHeader') %>
+<%- include('../../partials/adminSidebar') %>
+
+<div class="p-6">
+
+<a href="/admin/orders"
+   class="text-blue-600 hover:underline mb-4 inline-block">
+  ← Back to Orders
+</a>
+
+<h1 class="text-2xl font-bold mb-4">
+  Order #<%= order.id %>
+</h1>
+
+<!-- =========================
+     ORDER INFO
+========================= -->
+<div class="bg-white p-4 rounded shadow mb-4">
+
+  <p><strong>Customer:</strong> <%= order.customer ? order.customer.name : 'N/A' %></p>
+  <p><strong>Email:</strong> <%= order.customer ? order.customer.email : 'N/A' %></p>
+  <p><strong>Date:</strong> <%= order.createdAt.toDateString() %></p>
+
+  <p class="mt-2">
+    <strong>Status:</strong>
+
+    <%
+      let color =
+        order.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+        order.status === 'processing' ? 'bg-blue-100 text-blue-700' :
+        order.status === 'shipped' ? 'bg-purple-100 text-purple-700' :
+        order.status === 'delivered' ? 'bg-green-100 text-green-700' :
+        'bg-gray-200 text-gray-700';
+    %>
+
+    <span class="px-2 py-1 text-xs rounded <%= color %>">
+      <%= order.status.toUpperCase() %>
+    </span>
+
+  </p>
+
+</div>
+
+<!-- =========================
+     ORDER ITEMS
+========================= -->
+<div class="bg-white rounded shadow overflow-hidden">
+
+  <table class="w-full text-sm">
+
+    <thead class="bg-gray-100 text-xs uppercase">
+      <tr>
+        <th class="p-3 text-left">Product</th>
+        <th class="p-3 text-left">Price</th>
+        <th class="p-3 text-left">Qty</th>
+        <th class="p-3 text-left">Subtotal</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <% let total = 0; %>
+
+      <% order.OrderItems.forEach(item => { %>
+
+        <% let subtotal = item.price * item.quantity; %>
+        <% total += subtotal; %>
+
+        <tr class="border-b">
+
+          <td class="p-3">
+            <%= item.Product ? item.Product.name : 'Deleted Product' %>
+          </td>
+
+          <td class="p-3">₱<%= item.price %></td>
+
+          <td class="p-3"><%= item.quantity %></td>
+
+          <td class="p-3">₱<%= subtotal %></td>
+
+        </tr>
+
+      <% }) %>
+
+    </tbody>
+
+  </table>
+
+</div>
+
+<!-- =========================
+     TOTAL
+========================= -->
+<div class="mt-4 bg-white p-4 rounded shadow">
+
+  <h2 class="text-lg font-bold">
+    Total: ₱<%= total %>
+  </h2>
+
+</div>
+
+</div>
+
+<%- include('../../partials/adminFooter') %>

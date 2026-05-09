@@ -1,0 +1,18 @@
+<%- include('../../partials/adminHeader') %>
+<%- include('../../partials/adminSidebar') %>
+
+<div class="p-6 bg-white rounded shadow">
+
+  <h1 class="text-2xl font-bold mb-4"><%= vendor.name %></h1>
+
+  <img src="/uploads/<%= vendor.image %>" class="w-24 h-24 rounded-full mb-4">
+
+  <p><b>Email:</b> <%= vendor.email %></p>
+  <p><b>Contact:</b> <%= vendor.contact_number %></p>
+  <p><b>Location:</b> <%= vendor.location %></p>
+  <p><b>Rating:</b> <%= vendor.rating %></p>
+  <p><b>Status:</b> <%= vendor.status %></p>
+
+</div>
+
+<%- include('../../partials/adminFooter') %>

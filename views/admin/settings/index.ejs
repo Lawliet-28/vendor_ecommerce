@@ -1,0 +1,51 @@
+<%- include('../../partials/adminHeader') %>
+<%- include('../../partials/adminSidebar') %>
+
+<div class="p-6">
+
+  <h1 class="text-2xl font-bold mb-6">Admin Settings</h1>
+
+  <!-- PROFILE -->
+  <div class="bg-white p-4 rounded shadow mb-6">
+
+    <h2 class="text-lg font-semibold mb-3">Profile</h2>
+
+    <form method="POST" action="/admin/settings/profile" class="space-y-3">
+
+      <input type="text" name="name" value="<%= user.name %>"
+        class="border p-2 w-full rounded" />
+
+      <input type="email" name="email" value="<%= user.email || '' %>"
+        class="border p-2 w-full rounded" />
+
+      <button class="bg-blue-600 text-white px-4 py-2 rounded">
+        Update Profile
+      </button>
+
+    </form>
+  </div>
+
+  <!-- PASSWORD -->
+  <div class="bg-white p-4 rounded shadow">
+
+    <h2 class="text-lg font-semibold mb-3">Change Password</h2>
+
+    <form method="POST" action="/admin/settings/password" class="space-y-3">
+
+      <input type="password" name="currentPassword" placeholder="Current Password"
+        class="border p-2 w-full rounded" />
+
+      <input type="password" name="newPassword" placeholder="New Password"
+        class="border p-2 w-full rounded" />
+
+      <button class="bg-green-600 text-white px-4 py-2 rounded">
+        Change Password
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+<%- include('../../partials/adminFooter') %>

@@ -1,0 +1,146 @@
+<%- include('../../partials/adminHeader') %>
+<%- include('../../partials/adminSidebar') %>
+
+<div class="p-6">
+
+<h1 class="text-2xl font-bold mb-4">Order Management</h1>
+
+<!-- FILTERS -->
+<div class="flex gap-2 mb-4">
+
+  <a href="/admin/orders"
+     class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">
+    All
+  </a>
+
+  <a href="/admin/orders?status=pending"
+     class="px-3 py-1 bg-yellow-200 rounded hover:bg-yellow-300">
+    Pending
+  </a>
+
+  <a href="/admin/orders?status=processing"
+     class="px-3 py-1 bg-blue-200 rounded hover:bg-blue-300">
+    Processing
+  </a>
+
+  <a href="/admin/orders?status=shipped"
+     class="px-3 py-1 bg-purple-200 rounded hover:bg-purple-300">
+    Shipped
+  </a>
+
+  <a href="/admin/orders?status=delivered"
+     class="px-3 py-1 bg-green-200 rounded hover:bg-green-300">
+    Delivered
+  </a>
+
+</div>
+
+<!-- TABLE -->
+<div class="bg-white shadow rounded border overflow-hidden">
+
+<table class="w-full text-sm">
+
+<thead class="bg-gray-100 text-xs uppercase">
+<tr>
+  <th class="p-3 text-left">Order ID</th>
+  <th class="p-3 text-left">Customer</th>
+  <th class="p-3 text-left">Status</th>
+  <th class="p-3 text-left">Actions</th>
+</tr>
+</thead>
+
+<tbody>
+
+<% orders.forEach(o => { %>
+
+<tr class="border-b hover:bg-gray-50">
+
+  <td class="p-3"><%= o.id %></td>
+
+  <td class="p-3">
+    <%= o.customer ? o.customer.name : 'N/A' %>
+  </td>
+
+  <!-- STATUS BADGE -->
+  <td class="p-3">
+
+    <%
+      let color =
+        o.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+        o.status === 'processing' ? 'bg-blue-100 text-blue-700' :
+        o.status === 'shipped' ? 'bg-purple-100 text-purple-700' :
+        o.status === 'delivered' ? 'bg-green-100 text-green-700' :
+        'bg-gray-200 text-gray-700';
+    %>
+
+    <span class="px-2 py-1 text-xs rounded <%= color %>">
+      <%= o.status.toUpperCase() %>
+    </span>
+
+  </td>
+
+  <!-- ACTIONS -->
+  <td class="p-3">
+
+    <select onchange="updateStatus(<%= o.id %>, this.value)"
+      class="border px-2 py-1 text-xs rounded">
+
+      <option value="pending" <%= o.status === 'pending' ? 'selected' : '' %>>Pending</option>
+      <option value="processing" <%= o.status === 'processing' ? 'selected' : '' %>>Processing</option>
+      <option value="shipped" <%= o.status === 'shipped' ? 'selected' : '' %>>Shipped</option>
+      <option value="delivered" <%= o.status === 'delivered' ? 'selected' : '' %>>Delivered</option>
+
+    </select>
+
+  </td>
+
+</tr>
+
+<% }) %>
+
+</tbody>
+
+</table>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+async function updateStatus(id, status) {
+
+  const confirm = await Swal.fire({
+    title: "Update Order?",
+    text: `Change status to ${status}?`,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes"
+  });
+
+  if (!confirm.isConfirmed) return;
+
+  const res = await fetch(`/admin/orders/${id}/status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status })
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    Swal.fire({
+      title: "Updated!",
+      icon: "success",
+      timer: 1200,
+      showConfirmButton: false
+    });
+
+    location.reload();
+  }
+}
+
+</script>
+
+<%- include('../../partials/adminFooter') %>
